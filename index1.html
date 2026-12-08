@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>災害計量シミュレーション Ver12</title><style>body{font-family:sans-serif;margin:0;background:#eef2f5}header{position:sticky;top:0;background:#fff;padding:10px;border-bottom:1px solid #000}.page{padding:12px}.hidden{display:none}canvas{border:1px solid #000;background:#fff;max-width:100%;touch-action:none}button,select,textarea,input{padding:8px;margin:4px}textarea{width:95%;min-height:80px}.box{border:1px solid #ccc;padding:8px;background:#fafafa;margin-bottom:8px}@media print{body *{visibility:hidden}#report,#report *{visibility:visible}#report{position:absolute;left:0;top:0;width:100%}}</style></head><body><header id="hdr">班名:<span id="team">未設定</span><div id="history">観測履歴なし</div></header><div id="p0" class="page"><h2>災害計量シミュレーション Ver12</h2><input id="teamName" placeholder="1班"><button id="start">開始</button></div><div id="p1" class="page hidden"><canvas id="cv" width="800" height="500"></canvas><div id="warn" style="color:red;font-weight:bold"></div><div id="info"></div><button id="calc">距離を求める</button><button id="save">観測結果を記録</button><button id="reset">リセット</button><button id="next">考察へ進む</button></div><div id="p2" class="page hidden"><div class="box"><b>これまでの試行</b><div id="historyCopy"></div></div><h3>問1 観測地点A・Bを変えながら測定した結果、基線ABや角度とBCの値にはどのような関係がみられたか。</h3><textarea id="q1"></textarea><h3>問2 AまたはBの角度を少し変化させたとき、BCはどのように変化したか。そこからどのような三角形が測量に向いていると考えたか。</h3><textarea id="q2"></textarea><h3>問3 正確な測量を行うためには、どのような三角形をつくることが望ましいと考えたか。</h3><textarea id="q3"></textarea><h3>問4 災害現場で観測地点A・Bをどのような場所に設置するべきか。</h3><textarea id="q4"></textarea><h3>問5 今回の測量では、正弦定理・余弦定理をどのように活用したか。</h3><textarea id="q5"></textarea><button id="back">戻る</button><button id="reportBtn">提出レポート作成</button></div><div id="p3" class="page hidden"><div id="report" class="box"></div><button onclick="window.print()">PDFとして保存</button><button id="returnBtn">考察画面へ戻る</button></div><script>(function(){var A={x:150,y:400},B={x:650,y:400},C={x:400,y:140},drag=null,trials=[],lastBC=null;function g(i){return document.getElementById(i)};var cv=g('cv'),ctx=cv.getContext('2d');function d(p,q){var dx=p.x-q.x,dy=p.y-q.y;return Math.sqrt(dx*dx+dy*dy)}function ang(P,Q,R){var a=d(Q,R),b=d(P,R),c=d(P,Q);var v=(a*a+c*c-b*b)/(2*a*c);v=Math.max(-1,Math.min(1,v));return Math.acos(v)*180/Math.PI}function cur(){return{AB:d(A,B),Aang:ang(B,A,C),Bang:ang(A,B,C)}}function inDanger(x,y){return (x>=300&&x<=500&&y>=40&&y<=110)||(y>=250&&y<=290)}function draw(){ctx.clearRect(0,0,800,500);ctx.fillStyle='#ffd0d0';ctx.fillRect(300,40,200,70);ctx.fillStyle='#000';ctx.fillText('土砂災害警戒区域',340,80);ctx.fillStyle='#cceeff';ctx.fillRect(0,250,800,40);ctx.fillStyle='#000';ctx.fillText('河川',390,275);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.lineTo(C.x,C.y);ctx.closePath();ctx.stroke();[['A',A],['B',B],['C',C]].forEach(v=>{ctx.beginPath();ctx.arc(v[1].x,v[1].y,10,0,6.28);ctx.fill();ctx.fillText(v[0],v[1].x+12,v[1].y)});var r=cur();var t='基線AB='+r.AB.toFixed(1)+'m<br>Aの角度='+r.Aang.toFixed(1)+'度<br>Bの角度='+r.Bang.toFixed(1)+'度';if(lastBC!==null){t+='<br>BC='+lastBC.toFixed(1)+'m';}g('info').innerHTML=t;}function render(){
+
+    var h='';
+
+    trials.forEach((t,i)=>
+
+        h +=
+
+        '試行' + (i+1) +
+
+        '　AB=' +
+        t.AB.toFixed(1) +
+
+        'm　A=' +
+        t.Aang.toFixed(1) +
+
+        '°　B=' +
+        t.Bang.toFixed(1) +
+
+        '°　BC=' +
+        t.BC.toFixed(1) +
+
+        'm<br>'
+    );
+
+    g('history').innerHTML =
+        h || '観測履歴なし';
+
+    g('historyCopy').innerHTML =
+        h || '観測履歴なし';
+}function pos(e){var r=cv.getBoundingClientRect();var sx=cv.width/r.width,sy=cv.height/r.height;return{x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy}}g('start').onclick=function(){g('team').textContent=g('teamName').value||'未入力班';g('p0').classList.add('hidden');g('p1').classList.remove('hidden');draw();};g('calc').onclick=function(){var r=cur(),c=180-r.Aang-r.Bang;lastBC=r.AB*Math.sin(r.Aang*Math.PI/180)/Math.sin(c*Math.PI/180);draw();};g('save').onclick=function(){if(lastBC===null)return;var r=cur();trials.push({AB:r.AB,Aang:r.Aang,Bang:r.Bang,BC:lastBC});render();};g('reset').onclick=function(){trials=[];A.x=150;A.y=400;B.x=650;B.y=400;lastBC=null;render();draw();};g('next').onclick=function(){g('p1').classList.add('hidden');g('p2').classList.remove('hidden');};g('back').onclick=function(){g('p2').classList.add('hidden');g('p1').classList.remove('hidden');};g('reportBtn').onclick=function(){let rep='<h2>災害計量レポート</h2><p>班名:'+g('team').textContent+'</p><h3>試行結果</h3>'+g('history').innerHTML;for(let i=1;i<=5;i++){rep+='<h3>問'+i+'</h3><p>'+g('q'+i).value+'</p>';}g('report').innerHTML=rep;g('hdr').style.display='none';g('p2').classList.add('hidden');g('p3').classList.remove('hidden');};g('returnBtn').onclick=function(){g('hdr').style.display='block';g('p3').classList.add('hidden');g('p2').classList.remove('hidden');};cv.addEventListener('mousedown',e=>{let p=pos(e);if(d(p,A)<20)drag={point:A,ox:A.x,oy:A.y};else if(d(p,B)<20)drag={point:B,ox:B.x,oy:B.y};});cv.addEventListener('mousemove',e=>{if(!drag)return;let p=pos(e);drag.point.x=p.x;drag.point.y=p.y;draw();});window.addEventListener('mouseup',()=>{if(drag){if(inDanger(drag.point.x,drag.point.y)){drag.point.x=drag.ox;drag.point.y=drag.oy;g('warn').innerHTML='ここには観測点を設置できません';}else g('warn').innerHTML='';}drag=null;draw();});})();</script></body></html>
